@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense ratio calculator | Future Edge Group</title>
+<style>
+body{background:#f4f6f8;color:#392454;font:16px/1.6 system-ui,sans-serif;margin:0}main{max-width:1100px;margin:auto;padding:4vw} h1{font:600 clamp(35px,5vw,58px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:14px 0} main>p,footer{max-width:780px;margin:18px 0 30px}a{color:#704095} small{font-weight:650;text-transform:uppercase;letter-spacing:.1em}footer{margin-top:36px}
+.fee-tool{--accent:#704095;--ink:#392454;--mint:#e6c7ff;display:grid;grid-template-columns:minmax(320px,0.82fr) minmax(0,1.45fr);gap:20px;color:#1a3141;color-scheme:light;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:0}
+.fee-tool *{box-sizing:border-box}
+.fee-tool :is(p,h2,h3,dl,dd){margin:0;line-height:1.45}
+.fee-tool :is(h2,h3,caption){font:680 18px/1.35 system-ui,sans-serif;letter-spacing:-.015em}
+.fee-tool .wealth-controls,.fee-tool .wealth-chart,.fee-tool .wealth-scroll{border:1px solid #d8e2e7;border-radius:18px;background:white;min-width:0;box-shadow:0 5px 24px #172e4010}
+.fee-tool .wealth-controls{align-self:start;padding:clamp(15px,2vw,24px);display:grid;gap:18px}
+.fee-tool p,.fee-tool .wealth-axis{color:#506472;font-size:13px}
+.fee-tool :is(.wealth-scenarios,.wealth-actions,.wealth-legend){display:flex;flex-wrap:wrap;gap:8px}
+.fee-tool button{cursor:pointer;background:#fff;border:1px solid #9db2bd;border-radius:10px;color:var(--accent);padding:8px 11px;min-height:42px;font:650 13px/1.3 system-ui}
+.fee-tool button:hover{background:#eef4f6}
+.fee-tool button[data-export]{background:var(--accent);color:white;border-color:var(--accent);flex:1}
+.fee-tool button:disabled{opacity:.55;cursor:not-allowed}
+.fee-tool .wealth-fields{display:grid;gap:13px}
+.fee-tool label,.fee-tool .wealth-grid{font-size:14px;font-weight:630;display:grid;gap:6px;min-width:0}
+.fee-tool :is(input,textarea){min-width:0;width:100%;max-width:100%;font:500 16px/1.45 system-ui;padding:10px;border:1px solid #9db2bd;border-radius:9px;background:#f9fbfc;color:#152e40;resize:vertical;appearance:textfield}
+.fee-tool input::-webkit-inner-spin-button{appearance:none}
+.fee-tool :focus-visible{outline:3px solid #1175b0;outline-offset:2px}
+.fee-tool .wealth-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fee-tool .wealth-output,.fee-tool [data-results]{min-width:0}
+.fee-tool [data-results]{display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+.fee-tool .wealth-lead{background:var(--ink);color:white;padding:clamp(18px,3vw,30px);border-radius:18px;overflow-wrap:anywhere}
+.fee-tool .wealth-lead h3,.fee-tool dt{font:520 14px/1.4 system-ui;color:#e5eff7}
+.fee-tool .wealth-lead>strong{display:block;font:630 clamp(28px,4.4vw,49px)/1.18 system-ui;letter-spacing:-.045em;color:var(--mint);margin:6px 0}
+.fee-tool .wealth-lead p{color:white;font-size:15px}
+.fee-tool dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px;border-top:1px solid #ffffff42;padding-top:16px}
+.fee-tool dd{font-size:17px;font-weight:620}
+.fee-tool .wealth-chart{padding:18px}
+.fee-tool svg{width:100%;height:auto;display:block}
+.fee-tool .wealth-axis{display:flex;justify-content:space-between}
+.fee-tool .wealth-legend{margin:8px 0;font-size:13px;gap:20px}
+.fee-tool .wealth-legend b:before{content:'';display:inline-block;width:24px;border-top:3px solid var(--accent);vertical-align:middle;margin-right:6px}
+.fee-tool .wealth-legend b+b:before{border-top:3px dashed #aa4a16}
+.fee-tool .wealth-scroll{overflow:auto;max-height:365px}
+.fee-tool table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%;white-space:nowrap;text-align:right;color:#213949}
+.fee-tool caption{text-align:left;padding:16px;position:sticky;left:0;width:max-content}
+.fee-tool :is(th,td){padding:11px 13px;border-top:1px solid #e3e9ec;text-align:right}
+.fee-tool th:first-child{text-align:left;position:sticky;left:0;background:white}
+.fee-tool thead th,.fee-tool thead th:first-child{position:sticky;top:0;background:#eaf0f4;z-index:1}
+.fee-tool thead th:first-child{z-index:2}
+.fee-tool .wealth-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.fee-tool .wealth-error{border-left:4px solid #b5471b;background:#fff3e8;color:#7c2e10;padding:18px}
+@media(max-width:800px){.fee-tool{grid-template-columns:minmax(0,1fr);gap:14px}.fee-tool .wealth-controls{gap:14px}.fee-tool .wealth-lead dl{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+<main>
+<small>Future Edge Group · Fund costs</small>
+<h1>Expense ratio calculator</h1>
+<p>Compare two annual fund fees on the same investment. See how much you pay directly and how the difference in balances builds over time.</p>
+<noscript>Enable JavaScript to change inputs and save your results.</noscript>
+<div id="app"><div class="fee-tool"><div class="wealth-controls">
+    <h2>Try a scenario</h2><div class="wealth-scenarios"><button type="button" data-scenario="0">Long term</button><button type="button" data-scenario="1">One deposit</button><button type="button" data-scenario="2">Flat market</button></div>
+    <div class="wealth-fields"><label>Starting balance ($)<input type="number" autocomplete="off" inputmode="decimal" step="any" name="initial" value="25000" aria-label="Starting balance ($)" required></label><label>Monthly deposit ($)<input type="number" autocomplete="off" inputmode="decimal" step="any" name="monthly" value="500" aria-label="Monthly deposit ($)" required></label><label>Years invested<input type="number" autocomplete="off" inputmode="decimal" step="any" name="years" value="30" aria-label="Years invested" required></label><label>Annual return before fees (%)<input type="number" autocomplete="off" inputmode="decimal" step="any" name="growth" value="6" aria-label="Annual return before fees (%)" required></label><div class="wealth-pair"><label>Fund A fee (%)<input type="number" autocomplete="off" inputmode="decimal" step="any" name="feeA" value="0.05" aria-label="Fund A fee (%)" required></label><label>Fund B fee (%)<input type="number" autocomplete="off" inputmode="decimal" step="any" name="feeB" value="0.75" aria-label="Fund B fee (%)" required></label></div><p>Enter 0.5 for a 0.5% annual expense ratio.</p></div>
+    <div class="wealth-actions"><button type="button" data-export>Download CSV</button><button type="button" data-reset>Reset</button></div>
+    <p>Calculated on this device. The CSV contains your figures.</p></div>
+    <div class="wealth-output"><div role="status" aria-atomic="true" class="wealth-status"></div>
+    <div data-results><div class="wealth-lead"><h3>Difference after 30 years</h3><strong>$86,504.59</strong><p>Fund A finishes with the higher balance under these assumptions.</p>
+    <dl><div><dt>Fund A value</dt><dd>$624,073.60</dd></div><div><dt>Fund B value</dt><dd>$537,569.00</dd></div><div><dt>No fees</dt><dd>$630,843.77</dd></div><div><dt>A fees paid</dt><dd>$3,636.05</dd></div><div><dt>B fees paid</dt><dd>$49,266.89</dd></div><div><dt>Total invested</dt><dd>$205,000.00</dd></div></dl></div><div class="wealth-chart"><h3>Portfolio value</h3>
+    <div class="wealth-legend"><b>Fund A</b><b>Fund B</b></div>
+    <p>$624,073.60</p>
+    <svg viewBox="0 0 520 154" width="520" height="154" aria-label="Comparison by year. Values are listed in the table." role="img">
+      <path d="M6 9H514 M6 55H514 M6 101H514 M6 147H514" stroke="#d7e1e5" fill="none"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" points="6.00,141.47 22.93,139.78 39.87,137.99 56.80,136.09 73.73,134.08 90.67,131.95 107.60,129.69 124.53,127.30 141.47,124.76 158.40,122.08 175.33,119.23 192.27,116.22 209.20,113.03 226.13,109.64 243.07,106.06 260.00,102.26 276.93,98.24 293.87,93.98 310.80,89.46 327.73,84.68 344.67,79.61 361.60,74.24 378.53,68.55 395.47,62.52 412.40,56.13 429.33,49.37 446.27,42.20 463.20,34.60 480.13,26.56 497.07,18.03 514.00,9.00"/>
+      <polyline fill="none" stroke="#aa4a16" stroke-width="3" stroke-dasharray="7 5" points="6.00,141.47 22.93,139.83 39.87,138.09 56.80,136.27 73.73,134.36 90.67,132.34 107.60,130.22 124.53,127.98 141.47,125.64 158.40,123.17 175.33,120.57 192.27,117.83 209.20,114.95 226.13,111.93 243.07,108.74 260.00,105.39 276.93,101.87 293.87,98.16 310.80,94.26 327.73,90.15 344.67,85.83 361.60,81.29 378.53,76.51 395.47,71.48 412.40,66.19 429.33,60.62 446.27,54.77 463.20,48.61 480.13,42.12 497.07,35.30 514.00,28.13"/>
+    </svg>
+    <div class="wealth-axis"><span>$0 · Year 0</span><span>Year 30</span></div>
+  </div><div class="wealth-scroll" role="region" tabindex="0" aria-label="Yearly balances and cumulative fees"><table>
+    <caption>Yearly balances and cumulative fees</caption><thead><tr><th scope="col">Year</th><th scope="col">Deposits</th><th scope="col">No fees</th><th scope="col">Fund A</th><th scope="col">Fund B</th><th scope="col">A fees</th><th scope="col">B fees</th><th scope="col">A minus B</th></tr></thead>
+    <tbody><tr><th scope="row">0</th><td>$25,000.00</td><td>$25,000.00</td><td>$25,000.00</td><td>$25,000.00</td><td>$0.00</td><td>$0.00</td><td>$0.00</td></tr><tr><th scope="row">1</th><td>$31,000.00</td><td>$32,663.26</td><td>$32,648.59</td><td>$32,443.83</td><td>$14.30</td><td>$213.89</td><td>$204.76</td></tr><tr><th scope="row">2</th><td>$37,000.00</td><td>$40,786.32</td><td>$40,752.04</td><td>$40,275.32</td><td>$32.55</td><td>$485.21</td><td>$476.73</td></tr><tr><th scope="row">3</th><td>$43,000.00</td><td>$49,396.77</td><td>$49,337.41</td><td>$48,514.65</td><td>$54.99</td><td>$816.94</td><td>$822.76</td></tr><tr><th scope="row">4</th><td>$49,000.00</td><td>$58,523.84</td><td>$58,433.35</td><td>$57,183.06</td><td>$81.85</td><td>$1,212.24</td><td>$1,250.29</td></tr><tr><th scope="row">5</th><td>$55,000.00</td><td>$68,198.53</td><td>$68,070.22</td><td>$66,302.89</td><td>$113.40</td><td>$1,674.41</td><td>$1,767.33</td></tr><tr><th scope="row">6</th><td>$61,000.00</td><td>$78,453.71</td><td>$78,280.20</td><td>$75,897.67</td><td>$149.93</td><td>$2,206.95</td><td>$2,382.54</td></tr><tr><th scope="row">7</th><td>$67,000.00</td><td>$89,324.20</td><td>$89,097.37</td><td>$85,992.11</td><td>$191.73</td><td>$2,813.50</td><td>$3,105.26</td></tr><tr><th scope="row">8</th><td>$73,000.00</td><td>$100,846.91</td><td>$100,557.84</td><td>$96,612.24</td><td>$239.10</td><td>$3,497.93</td><td>$3,945.60</td></tr><tr><th scope="row">9</th><td>$79,000.00</td><td>$113,060.99</td><td>$112,699.87</td><td>$107,785.45</td><td>$292.39</td><td>$4,264.29</td><td>$4,914.42</td></tr><tr><th scope="row">10</th><td>$85,000.00</td><td>$126,007.91</td><td>$125,563.98</td><td>$119,540.52</td><td>$351.95</td><td>$5,116.84</td><td>$6,023.46</td></tr><tr><th scope="row">11</th><td>$91,000.00</td><td>$139,731.65</td><td>$139,193.12</td><td>$131,907.76</td><td>$418.14</td><td>$6,060.09</td><td>$7,285.36</td></tr><tr><th scope="row">12</th><td>$97,000.00</td><td>$154,278.82</td><td>$153,632.79</td><td>$144,919.06</td><td>$491.37</td><td>$7,098.75</td><td>$8,713.73</td></tr><tr><th scope="row">13</th><td>$103,000.00</td><td>$169,698.81</td><td>$168,931.19</td><td>$158,607.95</td><td>$572.04</td><td>$8,237.78</td><td>$10,323.24</td></tr><tr><th scope="row">14</th><td>$109,000.00</td><td>$186,044.00</td><td>$185,139.38</td><td>$173,009.72</td><td>$660.61</td><td>$9,482.42</td><td>$12,129.67</td></tr><tr><th scope="row">15</th><td>$115,000.00</td><td>$203,369.91</td><td>$202,311.48</td><td>$188,161.49</td><td>$757.55</td><td>$10,838.17</td><td>$14,149.99</td></tr><tr><th scope="row">16</th><td>$121,000.00</td><td>$221,735.36</td><td>$220,504.81</td><td>$204,102.33</td><td>$863.34</td><td>$12,310.81</td><td>$16,402.48</td></tr><tr><th scope="row">17</th><td>$127,000.00</td><td>$241,202.75</td><td>$239,780.09</td><td>$220,873.32</td><td>$978.52</td><td>$13,906.43</td><td>$18,906.77</td></tr><tr><th scope="row">18</th><td>$133,000.00</td><td>$261,838.18</td><td>$260,201.68</td><td>$238,517.70</td><td>$1,103.65</td><td>$15,631.43</td><td>$21,683.98</td></tr><tr><th scope="row">19</th><td>$139,000.00</td><td>$283,711.73</td><td>$281,837.74</td><td>$257,080.95</td><td>$1,239.32</td><td>$17,492.55</td><td>$24,756.80</td></tr><tr><th scope="row">20</th><td>$145,000.00</td><td>$306,897.70</td><td>$304,760.51</td><td>$276,610.92</td><td>$1,386.14</td><td>$19,496.89</td><td>$28,149.58</td></tr><tr><th scope="row">21</th><td>$151,000.00</td><td>$331,474.83</td><td>$329,046.49</td><td>$297,157.97</td><td>$1,544.80</td><td>$21,651.89</td><td>$31,888.52</td></tr><tr><th scope="row">22</th><td>$157,000.00</td><td>$357,526.58</td><td>$354,776.76</td><td>$318,775.04</td><td>$1,715.99</td><td>$23,965.41</td><td>$36,001.72</td></tr><tr><th scope="row">23</th><td>$163,000.00</td><td>$385,141.44</td><td>$382,037.21</td><td>$341,517.88</td><td>$1,900.45</td><td>$26,445.70</td><td>$40,519.34</td></tr><tr><th scope="row">24</th><td>$169,000.00</td><td>$414,413.19</td><td>$410,918.85</td><td>$365,445.09</td><td>$2,098.98</td><td>$29,101.44</td><td>$45,473.76</td></tr><tr><th scope="row">25</th><td>$175,000.00</td><td>$445,441.25</td><td>$441,518.08</td><td>$390,618.38</td><td>$2,312.41</td><td>$31,941.78</td><td>$50,899.70</td></tr><tr><th scope="row">26</th><td>$181,000.00</td><td>$478,330.99</td><td>$473,937.05</td><td>$417,102.62</td><td>$2,541.64</td><td>$34,976.32</td><td>$56,834.44</td></tr><tr><th scope="row">27</th><td>$187,000.00</td><td>$513,194.11</td><td>$508,283.98</td><td>$444,966.08</td><td>$2,787.58</td><td>$38,215.18</td><td>$63,317.90</td></tr><tr><th scope="row">28</th><td>$193,000.00</td><td>$550,149.02</td><td>$544,673.53</td><td>$474,280.60</td><td>$3,051.26</td><td>$41,669.00</td><td>$70,392.93</td></tr><tr><th scope="row">29</th><td>$199,000.00</td><td>$589,321.23</td><td>$583,227.17</td><td>$505,121.74</td><td>$3,333.70</td><td>$45,348.98</td><td>$78,105.43</td></tr><tr><th scope="row">30</th><td>$205,000.00</td><td>$630,843.77</td><td>$624,073.60</td><td>$537,569.00</td><td>$3,636.05</td><td>$49,266.89</td><td>$86,504.59</td></tr></tbody></table></div><p>Compared with no fees, Fund A ends $6,770.17 lower and Fund B ends $93,274.76 lower.</p></div></div></div></div>
+<footer><h2>Why can the balance gap differ from fees paid?</h2><p>An expense ratio of 0.75% is about $75 a year on a constant $10,000 balance. At 0.05% it is about $5. Over longer periods the gap also depends on how much the money taken in fees would have gained or lost.</p><p>Both funds start with the same balance and grow at the same assumed annual rate before expenses. Each month the calculator applies the equivalent compound growth rate, deducts one twelfth of the yearly expense percentage, then adds your deposit. The no-fee balance uses the same timing.</p>
+<p>Use a gross return. A published fund return may already include expenses. Real funds typically accrue expenses more often. This illustration excludes taxes, loads, trading costs and changes in fees. With negative returns, the balance impact can be smaller than fees paid.</p><p>Educational illustration only. Keep exported files private.</p>
+<a href="https://github.com/TheFutureEdge/expense-ratio-calculator">Source code</a> · <a href="https://ipulseai.com/tools/expense-ratio-calculator">Open on iPulse AI</a> · <a href="https://www.investor.gov/introduction-investing/investing-basics/glossary/expense-ratio">Definition at Investor.gov</a></footer>
+</main>
+<script type="module">
+/** Compare two annual percentage expenses, applying a twelfth of each rate monthly. */
+function calculate({ initial, monthly = 0, years, growth, feeA, feeB } = {}) {
+  if (![initial, monthly].every(x => Number.isFinite(x) && x >= 0 && x <= 1e9) || !(initial || monthly))
+    throw new RangeError('Add an opening amount or monthly deposit. Use amounts between zero and 1 billion.')
+  if (!Number.isInteger(years) || years < 1 || years > 80)
+    throw new RangeError('Choose a whole number of years from 1 to 80.')
+  if (!Number.isFinite(growth) || growth < -90 || growth > 30)
+    throw new RangeError('Enter annual growth from −90% to 30%.')
+  if (![feeA,feeB].every(x => Number.isFinite(x) && x >= 0 && x <= 10))
+    throw new RangeError('Enter annual expenses from 0% to 10% for both funds.')
+  const factor = (1 + growth/100) ** (1/12)
+  let gross = initial, a = initial, b = initial, paidA = 0, paidB = 0
+  const rows = [{ year:0, deposits:initial, gross, a, b, paidA, paidB, difference:0 }]
+  for (let month=1; month<=12*years; month++) {
+    gross = gross * factor + monthly
+    a *= factor
+    b *= factor
+    const costA = a * feeA / 1200
+    const costB = b * feeB / 1200
+    paidA += costA
+    paidB += costB
+    a = a - costA + monthly
+    b = b - costB + monthly
+    if (month % 12 === 0) rows.push({year:month/12, deposits:initial + month*monthly, gross,
+      a, b, paidA, paidB, difference:a-b})
+  }
+  return { ...rows.at(-1), impactA:gross-a, impactB:gross-b, rows }
+}
+
+
+
+const money = (n,precise=false) => n.toLocaleString('en-US', {style:'currency',currency:'USD',maximumFractionDigits:precise ? 6 : 2})
+const decimal = n => n.toLocaleString('en-US',{maximumFractionDigits:8})
+function input(key,label,value,compact=false) {
+  const field = `<input type="number" autocomplete="off" inputmode="decimal" step="any" name="${key}" value="${value}" aria-label="${label}" required>`
+  return compact ? field : '<label>'+label+field+'</label>'
+}
+function summary(label,amount,sub,details) {
+  return `<div class="wealth-lead"><h3>${label}</h3><strong>${amount}</strong><p>${sub}</p>
+    <dl>${details.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')}</dl></div>`
+}
+function table(caption,labels,rows) {
+  return `<div class="wealth-scroll" role="region" tabindex="0" aria-label="${caption}"><table>
+    <caption>${caption}</caption><thead><tr>${labels.map(x=>'<th scope="col">'+x+'</th>').join('')}</tr></thead>
+    <tbody>${rows.map(row=>'<tr><th scope="row">'+row[0]+'</th>'+row.slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+}
+function graph(rows,a,b,labelA,labelB,period) {
+  const ceiling = Math.max(...rows.flatMap(r=>[r[a],r[b]])) || 1
+  const points = key=>rows.map((r,i)=>(6+i*508/(rows.length-1)).toFixed(2)+','+(147-138*r[key]/ceiling).toFixed(2)).join(' ')
+  const from = rows[0].year ?? 1
+  return `<div class="wealth-chart"><h3>Portfolio value</h3>
+    <div class="wealth-legend"><b>${labelA}</b><b>${labelB}</b></div>
+    <p>${money(ceiling)}</p>
+    <svg viewBox="0 0 520 154" width="520" height="154" aria-label="Comparison by ${period.toLowerCase()}. Values are listed in the table." role="img">
+      <path d="M6 9H514 M6 55H514 M6 101H514 M6 147H514" stroke="#d7e1e5" fill="none"/>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="4" stroke-linejoin="round" points="${points(a)}"/>
+      <polyline fill="none" stroke="#aa4a16" stroke-width="3" stroke-dasharray="7 5" points="${points(b)}"/>
+    </svg>
+    <div class="wealth-axis"><span>$0 · ${period} ${from}</span><span>${period} ${from + rows.length-1}</span></div>
+  </div>`
+}
+const examples = [
+  ['Long term', { initial:25000, monthly:500, years:30, growth:6, feeA:.05, feeB:.75 }],
+  ['One deposit', { initial:10000, monthly:0, years:20, growth:5, feeA:.1, feeB:1 }],
+  ['Flat market', { initial:100000, monthly:0, years:10, growth:0, feeA:.03, feeB:.5 }]
+]
+function fields(d) {
+  return input('initial','Starting balance ($)',d.initial)+input('monthly','Monthly deposit ($)',d.monthly)+
+    input('years','Years invested',d.years)+input('growth','Annual return before fees (%)',d.growth)+
+    '<div class="wealth-pair">'+input('feeA','Fund A fee (%)',d.feeA)+input('feeB','Fund B fee (%)',d.feeB)+'</div>'+
+    '<p>Enter 0.5 for a 0.5% annual expense ratio.</p>'
+}
+function report(r) {
+  return summary('Difference after '+r.year+(r.year===1?' year':' years'),money(Math.abs(r.difference)),
+    Math.abs(r.difference)<.005?'Both funds finish together.':(r.difference>0?'Fund A':'Fund B')+' finishes with the higher balance under these assumptions.',
+    [['Fund A value',money(r.a)],['Fund B value',money(r.b)],['No fees',money(r.gross)],['A fees paid',money(r.paidA)],['B fees paid',money(r.paidB)],['Total invested',money(r.deposits)]])+
+    graph(r.rows,'a','b','Fund A','Fund B','Year')+
+    table('Yearly balances and cumulative fees',['Year','Deposits','No fees','Fund A','Fund B','A fees','B fees','A minus B'],
+      r.rows.map(x=>[x.year,...[x.deposits,x.gross,x.a,x.b,x.paidA,x.paidB,x.difference].map(n=>money(n))]))+
+    '<p>Compared with no fees, Fund A ends '+money(r.impactA)+' lower and Fund B ends '+money(r.impactB)+' lower.</p>'
+}
+function parse(read) {
+  return Object.fromEntries(Object.keys(examples[0][1]).map(k=>[k,read.num(k)]))
+}
+const csvRows = result => result.rows
+
+function renderCalculator() {
+  const initial = examples[0][1]
+  const read = {text:key=>String(initial[key]),num:key=>initial[key]}
+  return `<div class="fee-tool"><div class="wealth-controls">
+    <h2>Try a scenario</h2><div class="wealth-scenarios">${examples.map(([name],i)=>'<button type="button" data-scenario="'+i+'">'+name+'</button>').join('')}</div>
+    <div class="wealth-fields">${fields(initial)}</div>
+    <div class="wealth-actions"><button type="button" data-export>Download CSV</button><button type="button" data-reset>Reset</button></div>
+    <p>Calculated on this device. The CSV contains your figures.</p></div>
+    <div class="wealth-output"><div role="status" aria-atomic="true" class="wealth-status"></div>
+    <div data-results>${report(calculate(parse(read)))}</div></div></div>`
+}
+function mountCalculator(root) {
+  const out = root.querySelector('[data-results]')
+  const status = root.querySelector('[role=status]')
+  const download = root.querySelector('[data-export]')
+  const field = key => root.querySelector('[name="'+key+'"]')
+  const read = {
+    text:key=>field(key).value,
+    num:key=>{
+      const node=field(key)
+      if (!Number.isFinite(node.valueAsNumber)) throw new RangeError('Enter a number for '+node.getAttribute('aria-label')+'.')
+      return node.valueAsNumber
+    }
+  }
+  function update() {
+    try {
+      const result = calculate(parse(read))
+      // Every dynamic cell comes from the numeric model or a built-in label.
+      out.innerHTML = report(result)
+      status.textContent = out.querySelector('.wealth-lead').firstElementChild.textContent+' '+out.querySelector('strong').textContent
+      status.className = 'wealth-status'
+      download.disabled = false
+      return result
+    } catch(error) {
+      if (!(error instanceof RangeError)) throw error
+      download.disabled = true
+      status.className = 'wealth-error'
+      status.textContent = error.message
+      out.replaceChildren()
+    }
+  }
+  function click(event) {
+    const button = event.target.closest('button')
+    if (!button || !root.contains(button)) return
+    if (button === download) {
+      const result = update()
+      if (!result) return
+      const rows = csvRows(result)
+      const keys = Object.keys(rows[0])
+      const csv = [keys.join(','),...rows.map(row=>keys.map(key=>row[key]).join(','))].join('\r\n')
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
+      a.download = 'expense-ratio-calculator.csv'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href), 1000)
+    } else {
+      const data = examples[Number(button.dataset.scenario ?? 0)][1]
+      for (const [key,v] of Object.entries(data)) field(key).value = String(v)
+      update()
+    }
+  }
+  root.addEventListener('input', update)
+  root.addEventListener('click', click)
+  update()
+  return () => {
+    root.removeEventListener('input',update)
+    root.removeEventListener('click',click)
+  }
+}
+
+mountCalculator(document.getElementById('app'))
+</script>
+</body>
+</html>

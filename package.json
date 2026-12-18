@@ -1,0 +1,38 @@
+{
+  "name": "@thefutureedge/expense-ratio-calculator",
+  "version": "1.0.0",
+  "description": "Compare two ETF or mutual fund expense ratios. See estimated fees paid, the difference in ending values and a year-by-year schedule with contributions.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./widget": {
+      "types": "./widget.d.ts",
+      "import": "./widget.js"
+    },
+    "./widget.css": "./widget.css"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "widget.js",
+    "widget.d.ts",
+    "widget.css",
+    "demo.html",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test.js && node build.js --check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheFutureEdge/expense-ratio-calculator.git"
+  },
+  "homepage": "https://ipulseai.com/tools/expense-ratio-calculator"
+}
