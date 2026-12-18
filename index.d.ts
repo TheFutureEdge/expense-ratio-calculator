@@ -1,4 +1,4 @@
-export interface Input { initial:number; monthly?:number; years:number; growth:number; feeA:number; feeB:number }
+export interface Input { initial:number; monthly?:number; years:number; growth:number; feeA:number; feeB:number; advisorA?:number; advisorB?:number }
 export interface Row {
   year: number
   deposits: number
@@ -8,16 +8,12 @@ export interface Row {
   paidA: number
   paidB: number
   difference: number
+  fundPaidA: number
+  fundPaidB: number
+  advisorPaidA: number
+  advisorPaidB: number
 }
-export interface Result {
-  year: number
-  deposits: number
-  gross: number
-  a: number
-  b: number
-  paidA: number
-  paidB: number
-  difference: number
+export interface Result extends Row {
   impactA: number
   impactB: number
   rows: Row[]

@@ -1,7 +1,7 @@
 {
   "name": "@thefutureedge/expense-ratio-calculator",
-  "version": "1.0.0",
-  "description": "Compare two ETF or mutual fund expense ratios. See estimated fees paid, the difference in ending values and a year-by-year schedule with contributions.",
+  "version": "1.1.0",
+  "description": "Compare fund expense ratios and annual asset-based advisor fees. Show both costs separately and estimate the difference in ending balances.",
   "license": "MIT",
   "type": "module",
   "main": "./index.js",

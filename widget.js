@@ -31,24 +31,30 @@ function graph(rows,a,b,labelA,labelB,period) {
   </div>`
 }
 const examples = [
-  ['Long term', { initial:25000, monthly:500, years:30, growth:6, feeA:.05, feeB:.75 }],
-  ['One deposit', { initial:10000, monthly:0, years:20, growth:5, feeA:.1, feeB:1 }],
-  ['Flat market', { initial:100000, monthly:0, years:10, growth:0, feeA:.03, feeB:.5 }]
+  ['Long term', { initial:25000, monthly:500, years:30, growth:6, feeA:.05, feeB:.75, advisorA:0, advisorB:0 }],
+  ['One deposit', { initial:10000, monthly:0, years:20, growth:5, feeA:.1, feeB:1, advisorA:0, advisorB:0 }],
+  ['Flat market', { initial:100000, monthly:0, years:10, growth:0, feeA:.03, feeB:.5, advisorA:0, advisorB:0 }],
+  ['Advisor fees', { initial:100000, monthly:0, years:10, growth:5, feeA:.1, feeB:.1, advisorA:0, advisorB:1 }]
 ]
 function fields(d) {
   return input('initial','Starting balance ($)',d.initial)+input('monthly','Monthly deposit ($)',d.monthly)+
     input('years','Years invested',d.years)+input('growth','Annual return before fees (%)',d.growth)+
     '<div class="wealth-pair">'+input('feeA','Fund A fee (%)',d.feeA)+input('feeB','Fund B fee (%)',d.feeB)+'</div>'+
-    '<p>Enter 0.5 for a 0.5% annual expense ratio.</p>'
+    '<div class="wealth-pair">'+input('advisorA','Advisor A (%)',d.advisorA)+input('advisorB','Advisor B (%)',d.advisorB)+'</div>'+
+    '<p>Enter annual rates. Use 0.5 for 0.5% and zero for any fee you don’t pay separately.</p>'
 }
 function report(r) {
+  const breakdown = (r.advisorPaidA || r.advisorPaidB) ? [
+    ['Fund fees · A',money(r.fundPaidA)],['Fund fees · B',money(r.fundPaidB)],
+    ['Advisor fees · A',money(r.advisorPaidA)],['Advisor fees · B',money(r.advisorPaidB)]
+  ] : []
   return summary('Difference after '+r.year+(r.year===1?' year':' years'),money(Math.abs(r.difference)),
-    Math.abs(r.difference)<.005?'Both funds finish together.':(r.difference>0?'Fund A':'Fund B')+' finishes with the higher balance under these assumptions.',
-    [['Fund A value',money(r.a)],['Fund B value',money(r.b)],['No fees',money(r.gross)],['A fees paid',money(r.paidA)],['B fees paid',money(r.paidB)],['Total invested',money(r.deposits)]])+
-    graph(r.rows,'a','b','Fund A','Fund B','Year')+
-    table('Yearly balances and cumulative fees',['Year','Deposits','No fees','Fund A','Fund B','A fees','B fees','A minus B'],
+    Math.abs(r.difference)<.005?'Both balances finish together.':(r.difference>0?'Option A':'Option B')+' finishes with the higher balance under these assumptions.',
+    [['Balance · A',money(r.a)],['Balance · B',money(r.b)],['Total fees · A',money(r.paidA)],['Total fees · B',money(r.paidB)],...breakdown,['No fees',money(r.gross)],['Total invested',money(r.deposits)]])+
+    graph(r.rows,'a','b','Option A','Option B','Year')+
+    table('Yearly balances and cumulative fees',['Year','Deposits','No fees','Option A','Option B','Total fees · A','Total fees · B','A minus B'],
       r.rows.map(x=>[x.year,...[x.deposits,x.gross,x.a,x.b,x.paidA,x.paidB,x.difference].map(n=>money(n))]))+
-    '<p>Compared with no fees, Fund A ends '+money(r.impactA)+' lower and Fund B ends '+money(r.impactB)+' lower.</p>'
+    '<p>Compared with no fees, option A ends '+money(r.impactA)+' lower and option B ends '+money(r.impactB)+' lower.</p>'
 }
 function parse(read) {
   return Object.fromEntries(Object.keys(examples[0][1]).map(k=>[k,read.num(k)]))
