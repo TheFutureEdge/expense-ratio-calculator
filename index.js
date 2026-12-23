@@ -38,3 +38,20 @@ export function calculate({ initial, monthly = 0, years, growth, feeA, feeB, adv
   }
   return { ...rows.at(-1), impactA:gross-a, impactB:gross-b, rows }
 }
+// Turn the exact model output into comparable metrics without parsing display text.
+export function scenarioChanges(current, pinned) {
+  function values(r) {
+    return [
+      ['Final value A', r.a, '$'],
+      ['Final value B', r.b, '$'],
+      ['Cost of fees A', r.impactA, '$'],
+      ['Cost of fees B', r.impactB, '$']
+    ]
+  }
+  const saved = pinned ? values(pinned) : []
+  return values(current).map(([label, value, unit], i) => {
+    const before = saved[i]?.[1] ?? null
+    const change = before === null || value === null ? null : value - before
+    return { label, unit, before, value, change }
+  })
+}

@@ -5,6 +5,16 @@ Compare two fund expense ratios and any separate advisor fees. See how much goes
 [Use the calculator on iPulse AI](https://ipulseai.com/tools/expense-ratio-calculator) or [download the offline version](https://github.com/TheFutureEdge/expense-ratio-calculator/releases/latest/download/demo.html).
 Save `demo.html` and open it in a browser. The example, model, chart and table run locally. No account, data feed, tracking or server is required. Keep exports private.
 
+## Compare two scenarios
+
+Select **Pin these results** and edit your assumptions. Change a fund fee, advisor fee or horizon to measure the difference after compounding.
+The comparison stays in memory until you clear it or leave the calculator.
+The download still describes the current plan. The module also exports
+`scenarioChanges(current, pinned)` for comparing two calculation results.
+It returns the value, the previous figure and the signed change. A missing
+checkpoint has no numeric change. Dollar amounts use dollars even when
+the underlying model represents a value in cents.
+
 ## How much could a financial advisor fee cost?
 
 Choose “Advisor fees” to compare the same $100,000 investment with and without a 1% annual advisory fee. Both options use a 0.10% fund expense ratio. Change the rates to match your own quotes.
