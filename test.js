@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { calculate } from './index.js'
-import { renderCalculator } from './widget.js'
+import { renderCalculator, reportCsv } from './widget.js'
 const close = (x,y) => assert.ok(Math.abs(x-y)<=1e-9*Math.max(1,Math.abs(y)), x+' vs '+y)
 
 const base={initial:10000,monthly:100,growth:6,feeA:.05,feeB:.75,years:30}
@@ -78,4 +78,14 @@ test('compare raw model results with a pinned scenario without changing either',
   }
   for (const r of scenarioChanges(current, current)) assert.equal(r.change, r.value === null ? null : 0)
   assert.equal(JSON.stringify(current), original)
+})
+
+test('reports only money in cents and retains non-monetary quantities', () => {
+  const plan = calculate({initial:321.12, monthly:153.45, growth:6.5, years:3, feeA:0.15, feeB:1.235})
+  const [header, ...rows] = reportCsv(plan).split('\r\n').map(line => line.split(','))
+  assert.equal(rows.length, plan.rows.length)
+  rows.forEach((row, i) => row.forEach((cell, j) => {
+    if (['year'].includes(header[j])) assert.equal(Number(cell), plan.rows[i][header[j]])
+    else assert.match(cell, /^-?\d+\.\d{2}$/)
+  }))
 })

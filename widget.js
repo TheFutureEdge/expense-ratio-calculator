@@ -1,6 +1,6 @@
 import { scenarioChanges, calculate } from './index.js'
 
-const money = (n,precise=false) => n.toLocaleString('en-US', {style:'currency',currency:'USD',maximumFractionDigits:precise ? 6 : 2})
+const money = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format
 const decimal = n => n.toLocaleString('en-US',{maximumFractionDigits:8})
 function input(key,label,value,compact=false) {
   const field = `<input type="number" autocomplete="off" inputmode="decimal" step="any" name="${key}" value="${value}" aria-label="${label}" required>`
@@ -60,6 +60,14 @@ function parse(read) {
   return Object.fromEntries(Object.keys(examples[0][1]).map(k=>[k,read.num(k)]))
 }
 const csvRows = result => result.rows
+const centsText = new Intl.NumberFormat('en-US', {useGrouping:false, minimumFractionDigits:2, maximumFractionDigits:2}).format
+export function reportCsv(result) {
+  const rows = csvRows(result)
+  const keys = Object.keys(rows[0])
+  const quantities = new Set(['year'])
+  const cell = (row, key) => quantities.has(key) ? row[key] : centsText(row[key])
+  return [keys.join(','), ...rows.map(row => keys.map(key => cell(row, key)).join(','))].join('\r\n')
+}
 
 export function renderCalculator() {
   const initial = examples[0][1]
@@ -110,9 +118,7 @@ export function mountCalculator(root) {
     if (button === download) {
       const result = update()
       if (!result) return
-      const rows = csvRows(result)
-      const keys = Object.keys(rows[0])
-      const csv = [keys.join(','),...rows.map(row=>keys.map(key=>row[key]).join(','))].join('\r\n')
+      const csv = reportCsv(result)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
       a.download = 'expense-ratio-calculator.csv'
