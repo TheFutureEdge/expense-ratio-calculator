@@ -19,3 +19,6 @@ export interface Result extends Row {
   rows: Row[]
 }
 export function calculate(input: Input): Result
+export function scenarioChanges(current: Result, pinned?: Result): Array<{
+  label: string; unit: string; before: number | null; value: number | null; change: number | null
+}>

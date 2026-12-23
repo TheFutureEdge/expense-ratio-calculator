@@ -1,6 +1,6 @@
 {
   "name": "@thefutureedge/expense-ratio-calculator",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Compare fund expense ratios and annual asset-based advisor fees. Show both costs separately and estimate the difference in ending balances.",
   "license": "MIT",
   "type": "module",
